@@ -80,13 +80,14 @@
                 </h1>
             </div>
             
-            <!-- Realtime sync indicator -->
-            <div id="sync-badge" class="hidden md:flex items-center gap-2 bg-emerald-950 text-emerald-400 border border-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
-                <span class="relative flex h-2 w-2">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            <!-- Realtime sync indicator / settings trigger -->
+            <div id="sync-badge" onclick="openSyncSettings()" class="cursor-pointer flex items-center gap-2 bg-slate-850 hover:bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold transition">
+                <span class="relative flex h-2.5 w-2.5">
+                    <span id="sync-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                    <span id="sync-dot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500"></span>
                 </span>
-                <span>Live Class Sync</span>
+                <span id="sync-text">Checking Sync...</span>
+                <i class="fa-solid fa-gear text-slate-400 hover:text-white transition ml-1"></i>
             </div>
 
             <!-- Slide Indicators and sound -->
@@ -924,9 +925,73 @@
 
     </div>
 
+    <!-- Live Database Configuration Modal -->
+    <div id="sync-settings-modal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl border-4 border-indigo-200 shadow-2xl w-full max-w-xl overflow-hidden transform transition-all duration-300">
+            <div class="bg-indigo-900 text-white px-6 py-4 flex justify-between items-center border-b border-indigo-800">
+                <h3 class="font-bold text-lg header-font flex items-center gap-2">
+                    <i class="fa-solid fa-cloud-arrow-up text-yellow-400"></i> Classroom Sync Dashboard
+                </h3>
+                <button onclick="closeSyncSettings()" class="text-slate-300 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+                <!-- Sync Connection Status -->
+                <div class="p-4 rounded-2xl flex items-center justify-between border" id="modal-status-card">
+                    <div>
+                        <p class="text-xs text-slate-500 font-bold uppercase tracking-wider">Sync Status</p>
+                        <p class="font-bold text-base" id="modal-status-text">Not Connected</p>
+                    </div>
+                    <span id="modal-status-icon" class="text-3xl">⚫</span>
+                </div>
+
+                <!-- Error Diagnostic Message -->
+                <div id="sync-error-box" class="hidden bg-red-50 border border-red-200 p-4 rounded-2xl text-xs text-red-800 space-y-1">
+                    <p class="font-bold flex items-center gap-1"><i class="fa-solid fa-circle-exclamation"></i> Sync Error Detected:</p>
+                    <p id="sync-error-msg" class="font-mono bg-white p-2 rounded border border-red-100 mt-1 overflow-x-auto"></p>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <h4 class="font-bold text-sm text-slate-800 mb-2">Connect Your Private Classroom Database</h4>
+                    <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                        To enable live multi-device syncing on GitHub Pages or locally, you can connect your own free Firebase Database.
+                    </p>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Paste your Firebase SDK Config Object (JSON):</label>
+                            <textarea id="custom-config-input" placeholder='{&#10;  "apiKey": "...",&#10;  "authDomain": "...",&#10;  "projectId": "...",&#10;  "storageBucket": "...",&#10;  "messagingSenderId": "...",&#10;  "appId": "..."&#10;}' class="w-full h-28 p-3 text-xs font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-400" autocomplete="off"></textarea>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="saveCustomSyncConfig()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 rounded-xl transition shadow">
+                                Connect & Save Configuration
+                            </button>
+                            <button onclick="clearCustomSyncConfig()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold py-2.5 px-4 rounded-xl transition">
+                                Reset Default
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Setup Instructions -->
+                <div class="bg-indigo-50/50 p-4 rounded-2xl border border-indigo-100 space-y-2.5">
+                    <p class="text-xs font-bold text-indigo-950 uppercase tracking-wide">⚙️ Easy Setup Guide (2 Minutes):</p>
+                    <ol class="list-decimal pl-4 text-xs text-slate-700 space-y-1.5">
+                        <li>Go to the <a href="https://console.firebase.google.com/" target="_blank" class="text-indigo-600 underline hover:text-indigo-800">Firebase Console</a> and create a free project.</li>
+                        <li>Click <strong>Build > Authentication</strong>, go to <strong>Sign-in method</strong>, and enable <strong>Anonymous</strong> login.</li>
+                        <li>Click <strong>Build > Firestore Database</strong>, choose <strong>Create Database</strong> (start in test mode).</li>
+                        <li>Add a <strong>Web App</strong> in your project settings, copy the <code>firebaseConfig</code> credentials, paste them above, and hit Connect!</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Cloud Integration & Storage Module -->
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, getDoc, updateDoc, increment, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -934,17 +999,91 @@
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'decimals-presentation-default';
         let db = null;
         let auth = null;
-        let userConnected = false;
+        let activeSnapshotUnsubscribers = [];
 
-        // Initialize Firebase on load
+        // Expose Setup Window Functions
+        window.openSyncSettings = function() {
+            document.getElementById('sync-settings-modal').classList.remove('hidden');
+        };
+
+        window.closeSyncSettings = function() {
+            document.getElementById('sync-settings-modal').classList.add('hidden');
+        };
+
+        window.saveCustomSyncConfig = function() {
+            const configInput = document.getElementById('custom-config-input').value.trim();
+            if (!configInput) {
+                alert("Please enter a valid JSON Firebase Configuration.");
+                return;
+            }
+            try {
+                // Validate JSON formatting
+                const cleanedConfig = configInput.replace(/^[^{]*/, '').replace(/[^}]*$/, '');
+                const parsed = JSON.parse(cleanedConfig);
+                localStorage.setItem('decimals_presentation_custom_firebase', JSON.stringify(parsed));
+                window.closeSyncSettings();
+                setupCloudSync(); // Reinitialize
+            } catch(e) {
+                alert("Invalid JSON format. Please copy the complete firebaseConfig object.");
+                console.error(e);
+            }
+        };
+
+        window.clearCustomSyncConfig = function() {
+            localStorage.removeItem('decimals_presentation_custom_firebase');
+            window.closeSyncSettings();
+            setupCloudSync();
+        };
+
+        // Initialize or reinitialize Firebase configuration
         async function setupCloudSync() {
-            if (typeof __firebase_config === 'undefined') {
-                console.warn("Firebase configuration not found. Running in offline/fallback mode.");
+            // Unsubscribe existing listeners if any
+            activeSnapshotUnsubscribers.forEach(unsub => unsub());
+            activeSnapshotUnsubscribers = [];
+
+            // Reset UI Sync Badge indicators
+            updateSyncUI('connecting', 'Connecting...', '');
+
+            // Determine correct config source
+            let firebaseConfig = null;
+            
+            // 1. Try finding custom user config first (critical for GitHub Pages / Local setups)
+            const customStored = localStorage.getItem('decimals_presentation_custom_firebase');
+            if (customStored) {
+                try {
+                    firebaseConfig = JSON.parse(customStored);
+                } catch(e) {
+                    console.error("Failed to parse custom Firebase config:", e);
+                }
+            }
+
+            // 2. Fall back to environment variable if no custom config is stored
+            if (!firebaseConfig && typeof __firebase_config !== 'undefined' && __firebase_config) {
+                try {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } catch(e) {
+                    console.error("Environment config error:", e);
+                }
+            }
+
+            // Fill inputs with whatever configuration we have
+            if (firebaseConfig) {
+                document.getElementById('custom-config-input').value = JSON.stringify(firebaseConfig, null, 2);
+            } else {
+                document.getElementById('custom-config-input').value = '';
+                updateSyncUI('offline', 'Setup Live Sync', 'No Database Connected. Click here to configure Classroom Sync.');
                 return;
             }
 
             try {
-                const firebaseConfig = JSON.parse(__firebase_config);
+                // Ensure any existing app instances are deleted before initializing a new one
+                const currentApps = getApps();
+                if (currentApps.length > 0) {
+                    for (const appInstance of currentApps) {
+                        await deleteApp(appInstance);
+                    }
+                }
+
                 const app = initializeApp(firebaseConfig);
                 db = getFirestore(app);
                 auth = getAuth(app);
@@ -958,15 +1097,92 @@
 
                 onAuthStateChanged(auth, (user) => {
                     if (user) {
-                        userConnected = true;
-                        document.getElementById('sync-badge').classList.remove('hidden');
+                        updateSyncUI('connected', 'Live Sync Connected', '');
                         listenToConfidenceVotes();
                         listenToClassroomStrategies();
+                    } else {
+                        updateSyncUI('offline', 'Offline Mode', 'Waiting for login permission.');
                     }
                 });
 
             } catch (error) {
                 console.error("Firebase cloud startup error:", error);
+                let userFriendlyError = error.message;
+                
+                // Specific helpful prompts for common school classroom database issues
+                if (error.code === 'auth/operation-not-allowed') {
+                    userFriendlyError = 'Anonymous logins are not enabled! Enable "Anonymous" under Build > Authentication > Sign-in method in your Firebase console.';
+                } else if (error.code === 'auth/invalid-api-key' || error.message.includes('API key')) {
+                    userFriendlyError = 'Invalid API Key. Please verify the firebaseConfig object inside your setup panel.';
+                } else if (error.code === 'firestore/permission-denied') {
+                    userFriendlyError = 'Database permissions denied. Ensure your Firestore Database Rules are set to test mode or allow read/write.';
+                }
+
+                updateSyncUI('error', 'Sync Connection Failed', userFriendlyError);
+            }
+        }
+
+        // Helper to update visual sync elements in header and modal dashboard
+        function updateSyncUI(state, titleText, errorMsg) {
+            const ping = document.getElementById('sync-ping');
+            const dot = document.getElementById('sync-dot');
+            const badgeText = document.getElementById('sync-text');
+            const badge = document.getElementById('sync-badge');
+            
+            const mText = document.getElementById('modal-status-text');
+            const mIcon = document.getElementById('modal-status-icon');
+            const mCard = document.getElementById('modal-status-card');
+            const errBox = document.getElementById('sync-error-box');
+            const errMsg = document.getElementById('sync-error-msg');
+
+            // Reset states
+            ping.className = "animate-ping absolute inline-flex h-full w-full rounded-full opacity-75";
+            dot.className = "relative inline-flex rounded-full h-2.5 w-2.5";
+            errBox.classList.add('hidden');
+
+            if (state === 'connected') {
+                ping.classList.add('bg-emerald-400');
+                dot.classList.add('bg-emerald-500');
+                badgeText.innerText = titleText;
+                badge.className = "cursor-pointer flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-800 px-3 py-1.5 rounded-full text-xs font-semibold transition text-emerald-400";
+                
+                mText.innerText = 'Synchronized & Ready!';
+                mText.className = 'font-bold text-base text-emerald-800';
+                mIcon.innerText = '🟢';
+                mCard.className = 'p-4 rounded-2xl flex items-center justify-between border border-emerald-200 bg-emerald-50/55';
+            } else if (state === 'connecting') {
+                ping.classList.add('bg-amber-400');
+                dot.classList.add('bg-amber-500');
+                badgeText.innerText = titleText;
+                badge.className = "cursor-pointer flex items-center gap-2 bg-indigo-950 hover:bg-indigo-900 border border-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold transition text-slate-300";
+                
+                mText.innerText = 'Connecting to Cloud...';
+                mText.className = 'font-bold text-base text-amber-800';
+                mIcon.innerText = '🟡';
+                mCard.className = 'p-4 rounded-2xl flex items-center justify-between border border-amber-200 bg-amber-50/50';
+            } else if (state === 'offline') {
+                ping.className = 'hidden';
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-slate-500";
+                badgeText.innerText = titleText;
+                badge.className = "cursor-pointer flex items-center gap-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-full text-xs font-semibold transition text-slate-400";
+                
+                mText.innerText = 'Running Locally (No Sync)';
+                mText.className = 'font-bold text-base text-slate-700';
+                mIcon.innerText = '⚫';
+                mCard.className = 'p-4 rounded-2xl flex items-center justify-between border border-slate-200 bg-slate-50';
+            } else if (state === 'error') {
+                ping.className = 'hidden';
+                dot.className = "relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500";
+                badgeText.innerText = 'Database Error';
+                badge.className = "cursor-pointer flex items-center gap-2 bg-rose-950/80 hover:bg-rose-900 border border-rose-800 px-3 py-1.5 rounded-full text-xs font-semibold transition text-rose-400 animate-pulse";
+                
+                mText.innerText = 'Connection Blocked';
+                mText.className = 'font-bold text-base text-rose-800';
+                mIcon.innerText = '🔴';
+                mCard.className = 'p-4 rounded-2xl flex items-center justify-between border border-rose-200 bg-rose-50/50';
+                
+                errBox.classList.remove('hidden');
+                errMsg.innerText = errorMsg;
             }
         }
 
@@ -974,7 +1190,7 @@
         function listenToConfidenceVotes() {
             if (!db) return;
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'confidence_votes', 'slide2');
-            onSnapshot(docRef, (snapshot) => {
+            const unsub = onSnapshot(docRef, (snapshot) => {
                 if (snapshot.exists()) {
                     const data = snapshot.data();
                     document.getElementById('vote-great-count').innerText = data.great || 0;
@@ -982,24 +1198,22 @@
                     document.getElementById('vote-help-count').innerText = data.help || 0;
                 }
             }, (error) => console.error("Error reading live votes:", error));
+            activeSnapshotUnsubscribers.push(unsub);
         }
 
         // Realtime Sticky Notes Listener (Rule 1 / Rule 2)
         function listenToClassroomStrategies() {
             if (!db) return;
             const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'strategies');
-            onSnapshot(colRef, (snapshot) => {
+            const unsub = onSnapshot(colRef, (snapshot) => {
                 const corkboard = document.getElementById('virtual-corkboard');
                 
-                // Clear any dynamic notes, but keep standard default fallbacks initially
                 const notes = [];
                 snapshot.forEach((doc) => {
                     notes.push(doc.data());
                 });
 
-                // Update UI notes securely
                 if (notes.length > 0) {
-                    // Filter down to preserve standard local fallback styling
                     const dynamicContainer = document.querySelectorAll('.dynamic-sticky');
                     dynamicContainer.forEach(el => el.remove());
 
@@ -1026,6 +1240,7 @@
                     });
                 }
             }, (error) => console.error("Error reading strategy feed:", error));
+            activeSnapshotUnsubscribers.push(unsub);
         }
 
         // Global functions exposed to window object for user trigger buttons
@@ -1033,7 +1248,7 @@
             playChime('success');
             triggerConfetti();
 
-            if (!db || !userConnected) {
+            if (!db || !auth.currentUser) {
                 // Offline fallback increment
                 const el = document.getElementById(`vote-${level}-count`);
                 el.innerText = parseInt(el.innerText) + 1;
@@ -1068,7 +1283,7 @@
             playChime('success');
             triggerConfetti();
 
-            if (!db || !userConnected) {
+            if (!db || !auth.currentUser) {
                 // Local layout update in case offline
                 const corkboard = document.getElementById('virtual-corkboard');
                 const noteDiv = document.createElement('div');
