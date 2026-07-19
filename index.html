@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adding & Subtracting Decimals - Interactive Presentation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Fredoka for friendly visual design -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+        }
+        .header-font {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Custom slide transitions */
+        .slide-container {
+            transition: all 0.5s ease-in-out;
+        }
+        /* Card Flip Styles */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="h-screen flex items-center justify-center p-2 md:p-6 overflow-hidden select-none bg-gradient-to-br from-slate-100 via-indigo-50 to-blue-100">
+
+    <!-- Main Presentation 16:9 Frame -->
+    <div class="relative w-full max-w-6xl aspect-[16/9] bg-white rounded-3xl shadow-2xl border-4 border-indigo-200 flex flex-col justify-between overflow-hidden">
+        
+        <!-- Confetti overlay for rewards -->
+        <canvas id="confetti-canvas"></canvas>
+
+        <!-- Dynamic Header / Status Bar -->
+        <div class="bg-indigo-900 text-white px-6 py-4 flex items-center justify-between border-b-4 border-indigo-700 z-10">
+            <div class="flex items-center space-x-3">
+                <span class="bg-yellow-400 text-indigo-950 font-bold px-3 py-1 rounded-full text-sm header-font tracking-wide">GRADE 5 & 6 MATH</span>
+                <h1 class="text-base md:text-xl font-bold tracking-tight header-font flex items-center gap-2">
+                    <i class="fa-solid fa-calculator text-yellow-400"></i> Adding & Subtracting Decimals
+                </h1>
+            </div>
+            
+            <!-- Realtime sync indicator -->
+            <div id="sync-badge" class="hidden md:flex items-center gap-2 bg-emerald-950 text-emerald-400 border border-emerald-800 px-3 py-1 rounded-full text-xs font-semibold">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span>Live Class Sync</span>
+            </div>
+
+            <!-- Slide Indicators and sound -->
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSound()" class="hover:text-yellow-400 transition" id="sound-btn" title="Toggle Sound">
+                    <i class="fa-solid fa-volume-high text-lg text-emerald-400" id="sound-icon"></i>
+                </button>
+                <div class="text-xs md:text-base font-semibold bg-indigo-950 px-3 py-1 rounded-lg">
+                    Slide <span id="current-slide-num" class="text-yellow-400 font-bold">1</span> / <span class="text-slate-400">15</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide Presentation Deck Area -->
+        <div class="flex-1 relative overflow-y-auto overflow-x-hidden p-6 md:p-10 flex items-center justify-center bg-slate-50/50">
+
+            <!-- Slide 1: Title -->
+            <div id="slide-1" class="slide-item w-full h-full flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="w-full md:w-1/2 flex flex-col justify-center space-y-6">
+                    <div class="inline-flex bg-indigo-100 text-indigo-800 text-sm font-bold uppercase tracking-wider px-4 py-1.5 rounded-full w-max">Active Classroom Presentation</div>
+                    <h2 class="text-4xl md:text-6xl font-black text-indigo-950 header-font leading-tight">
+                        Adding and Subtracting <span class="text-indigo-600 block">Decimals</span>
+                    </h2>
+                    <p class="text-lg md:text-2xl text-slate-700 font-semibold leading-relaxed">Let's Recall What We Know and Shop Smartly!</p>
+                    <div class="bg-indigo-50 border-l-4 border-indigo-500 p-4 rounded-r-2xl">
+                        <p class="text-sm md:text-base text-indigo-900 italic">"Explore prices up to 4 decimal places, practice cashier skills, and play together!"</p>
+                    </div>
+                    <button onclick="changeSlide(1)" class="w-max bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-4 rounded-2xl shadow-lg hover:shadow-indigo-300/50 transition-all duration-200 transform hover:-translate-y-1 text-base md:text-lg">
+                        Get Started <i class="fa-solid fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+                <div class="w-full md:w-1/2 relative flex items-center justify-center">
+                    <!-- Interactive Floating Grocery Cart Graphics -->
+                    <div class="relative bg-white p-8 rounded-3xl shadow-xl border-2 border-indigo-100 w-full max-w-md">
+                        <div class="absolute -top-6 -right-6 bg-yellow-400 text-indigo-950 font-bold w-18 h-18 rounded-full flex flex-col items-center justify-center shadow-lg rotate-12 text-xs p-3">
+                            <span class="font-extrabold text-sm">UP TO</span><span>4 Dec.</span>
+                        </div>
+                        <h3 class="font-bold text-slate-800 border-b pb-3 mb-4 text-base flex justify-between">
+                            <span>🛒 Sari-Sari Supermarket</span>
+                            <span class="text-indigo-600 font-mono">RECEIPT</span>
+                        </h3>
+                        <div class="space-y-3 text-sm md:text-base font-mono text-slate-700">
+                            <div class="flex justify-between hover:bg-indigo-50 p-2 rounded transition">
+                                <span>🌾 Rice (1kg)</span>
+                                <span class="font-bold text-slate-900">₱45.5000</span>
+                            </div>
+                            <div class="flex justify-between hover:bg-indigo-50 p-2 rounded transition">
+                                <span>🧼 Bath Soap</span>
+                                <span class="font-bold text-slate-900">₱24.1250</span>
+                            </div>
+                            <div class="flex justify-between hover:bg-indigo-50 p-2 rounded transition border-b pb-3">
+                                <span>🍜 Noodles</span>
+                                <span class="font-bold text-slate-900">₱15.8575</span>
+                            </div>
+                            <div class="flex justify-between font-bold text-indigo-700 pt-2 text-base md:text-lg">
+                                <span>TOTAL VALUE:</span>
+                                <span class="underline decoration-double">₱85.4825</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 bg-emerald-50 text-emerald-800 p-3 rounded-2xl text-center text-sm font-semibold flex items-center justify-center gap-2 border border-emerald-200">
+                            <i class="fa-solid fa-tags animate-bounce text-base"></i> Real-time Decimal alignment practice inside!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 2: Learning Targets -->
+            <div id="slide-2" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Aspirations</span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 header-font">Today's Learning Targets</h2>
+                    <p class="text-sm md:text-base text-slate-500 mt-1">Read through these silently, then rate your current confidence below!</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-2 max-w-4xl mx-auto w-full">
+                    <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-start space-x-3 hover:shadow-md transition">
+                        <span class="text-emerald-500 text-2xl mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base md:text-lg">Accurate Addition</h3>
+                            <p class="text-sm text-slate-600 mt-1">I can accurately add decimal numbers up to 4 decimal places.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-start space-x-3 hover:shadow-md transition">
+                        <span class="text-emerald-500 text-2xl mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base md:text-lg">Accurate Subtraction</h3>
+                            <p class="text-sm text-slate-600 mt-1">I can accurately subtract decimal numbers up to 4 decimal places.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-start space-x-3 hover:shadow-md transition">
+                        <span class="text-emerald-500 text-2xl mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base md:text-lg">Self-Explanation</h3>
+                            <p class="text-sm text-slate-600 mt-1">I can explain how I solved decimal addition and subtraction problems.</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-start space-x-3 hover:shadow-md transition">
+                        <span class="text-emerald-500 text-2xl mt-0.5"><i class="fa-solid fa-circle-check"></i></span>
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-base md:text-lg">Error Detection</h3>
+                            <p class="text-sm text-slate-600 mt-1">I can identify and correct mistakes in decimal calculations.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Interactive Confidence Poll with Class Synced tallies -->
+                <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-100 text-center max-w-2xl mx-auto w-full">
+                    <h4 class="text-sm md:text-base font-bold text-indigo-950 mb-3 flex items-center justify-center gap-2">
+                        <span>Rate Your Confidence (Syncs in Real-time across all students!)</span>
+                    </h4>
+                    <div class="flex justify-center space-x-6 md:space-x-12">
+                        <button onclick="voteConfidence('great')" class="flex flex-col items-center bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 p-3 rounded-2xl transition duration-200 transform hover:scale-105 shadow-sm min-w-[100px]">
+                            <span class="text-3xl">👍</span>
+                            <span class="text-xs font-bold text-emerald-800 mt-1">Ready!</span>
+                            <span id="vote-great-count" class="text-sm bg-emerald-100 text-emerald-800 font-bold px-3 py-0.5 rounded-full mt-2">0</span>
+                        </button>
+                        <button onclick="voteConfidence('okay')" class="flex flex-col items-center bg-white hover:bg-yellow-50 border border-slate-200 hover:border-yellow-300 p-3 rounded-2xl transition duration-200 transform hover:scale-105 shadow-sm min-w-[100px]">
+                            <span class="text-3xl">🙂</span>
+                            <span class="text-xs font-bold text-yellow-800 mt-1">Okay</span>
+                            <span id="vote-okay-count" class="text-sm bg-yellow-100 text-yellow-800 font-bold px-3 py-0.5 rounded-full mt-2">0</span>
+                        </button>
+                        <button onclick="voteConfidence('help')" class="flex flex-col items-center bg-white hover:bg-red-50 border border-slate-200 hover:border-red-300 p-3 rounded-2xl transition duration-200 transform hover:scale-105 shadow-sm min-w-[100px]">
+                            <span class="text-3xl">🤔</span>
+                            <span class="text-xs font-bold text-red-800 mt-1">Not Sure</span>
+                            <span id="vote-help-count" class="text-sm bg-red-100 text-red-800 font-bold px-3 py-0.5 rounded-full mt-2">0</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Warm-Up -->
+            <div id="slide-3" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Let's Recall</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">What Do You Remember?</h2>
+                    <p class="text-sm text-slate-500">Think for 30 seconds, then click the cards to check together!</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 my-2 max-w-5xl mx-auto w-full flex-1">
+                    <!-- Flashcard 1 -->
+                    <div class="flip-card h-48 md:h-56 cursor-pointer" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-indigo-600 text-white p-5 flex flex-col justify-between items-center shadow-md border-2 border-indigo-400">
+                                <div class="bg-indigo-700 p-2.5 rounded-full w-10 h-10 flex items-center justify-center text-sm font-bold">1</div>
+                                <p class="text-sm md:text-base font-bold header-font">What should be aligned when adding decimals?</p>
+                                <span class="text-xs text-indigo-200 flex items-center gap-1"><i class="fa-solid fa-arrows-rotate animate-spin"></i> Click to Reveal</span>
+                            </div>
+                            <div class="flip-card-back bg-emerald-50 border-2 border-emerald-400 p-5 flex flex-col justify-center items-center text-emerald-950 shadow-md">
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                                <h4 class="font-bold text-sm md:text-base">The Decimal Points!</h4>
+                                <p class="text-xs md:text-sm text-center mt-2 text-slate-600">This ensures tenths are added to tenths, hundredths to hundredths, and so on.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Flashcard 2 -->
+                    <div class="flip-card h-48 md:h-56 cursor-pointer" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-indigo-600 text-white p-5 flex flex-col justify-between items-center shadow-md border-2 border-indigo-400">
+                                <div class="bg-indigo-700 p-2.5 rounded-full w-10 h-10 flex items-center justify-center text-sm font-bold">2</div>
+                                <p class="text-sm md:text-base font-bold header-font">Which place value comes after the hundredths?</p>
+                                <span class="text-xs text-indigo-200 flex items-center gap-1"><i class="fa-solid fa-arrows-rotate animate-spin"></i> Click to Reveal</span>
+                            </div>
+                            <div class="flip-card-back bg-emerald-50 border-2 border-emerald-400 p-5 flex flex-col justify-center items-center text-emerald-950 shadow-md">
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                                <h4 class="font-bold text-sm md:text-base">The Thousandths!</h4>
+                                <p class="text-xs md:text-sm text-center mt-2 text-slate-600">Followed next by the <strong>ten-thousandths</strong> place (the 4th decimal digit).</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard 3 -->
+                    <div class="flip-card h-48 md:h-56 cursor-pointer" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-indigo-600 text-white p-5 flex flex-col justify-between items-center shadow-md border-2 border-indigo-400">
+                                <div class="bg-indigo-700 p-2.5 rounded-full w-10 h-10 flex items-center justify-center text-sm font-bold">3</div>
+                                <p class="text-sm md:text-base font-bold header-font">When do we regroup in decimal addition?</p>
+                                <span class="text-xs text-indigo-200 flex items-center gap-1"><i class="fa-solid fa-arrows-rotate animate-spin"></i> Click to Reveal</span>
+                            </div>
+                            <div class="flip-card-back bg-emerald-50 border-2 border-emerald-400 p-5 flex flex-col justify-center items-center text-emerald-950 shadow-md">
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                                <h4 class="font-bold text-sm md:text-base">Sum of 10 or More</h4>
+                                <p class="text-xs md:text-sm text-center mt-2 text-slate-600">When the sum of any single column is 10 or more, we carry over to the next place value on the left.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Flashcard 4 -->
+                    <div class="flip-card h-48 md:h-56 cursor-pointer" onclick="flipCard(this)">
+                        <div class="flip-card-inner">
+                            <div class="flip-card-front bg-indigo-600 text-white p-5 flex flex-col justify-between items-center shadow-md border-2 border-indigo-400">
+                                <div class="bg-indigo-700 p-2.5 rounded-full w-10 h-10 flex items-center justify-center text-sm font-bold">4</div>
+                                <p class="text-sm md:text-base font-bold header-font">When do we borrow in decimal subtraction?</p>
+                                <span class="text-xs text-indigo-200 flex items-center gap-1"><i class="fa-solid fa-arrows-rotate animate-spin"></i> Click to Reveal</span>
+                            </div>
+                            <div class="flip-card-back bg-emerald-50 border-2 border-emerald-400 p-5 flex flex-col justify-center items-center text-emerald-950 shadow-md">
+                                <i class="fa-solid fa-circle-check text-emerald-500 text-2xl mb-2"></i>
+                                <h4 class="font-bold text-sm md:text-base">Top Digit is Smaller</h4>
+                                <p class="text-xs md:text-sm text-center mt-2 text-slate-600">When subtracting a larger digit from a smaller one, borrow from the immediate left column.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-yellow-100 text-yellow-950 px-6 py-3 rounded-2xl text-center text-sm md:text-base font-bold max-w-lg mx-auto">
+                    🗣️ <strong>Think &rarr; Pair &rarr; Share:</strong> Turn to your seatmate and compare your ideas!
+                </div>
+            </div>
+
+            <!-- Slide 4: Today's Challenge -->
+            <div id="slide-4" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-pink-600 uppercase tracking-widest">Cooperative Game Mission</span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 header-font flex justify-center items-center gap-2">
+                        🛒 Sari-Sari Supermarket Game
+                    </h2>
+                    <p class="text-sm md:text-base text-slate-600 mt-1">Work together with a partner to beat the pricing challenge!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto max-w-4xl mx-auto w-full">
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border-2 border-indigo-200 p-6 rounded-3xl shadow flex items-start space-x-4">
+                        <div class="bg-indigo-600 text-white text-3xl p-4 rounded-2xl shadow-md">
+                            <i class="fa-solid fa-basket-shopping"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg md:text-xl text-indigo-950 header-font">Partner A: The Customer</h3>
+                            <ul class="text-sm md:text-base text-slate-700 mt-3 space-y-2 list-disc pl-4 font-medium">
+                                <li>Picks delicious goods from the store.</li>
+                                <li>Calculates the precise total value on scratch paper.</li>
+                                <li>Hands a larger bill for payment.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-purple-50 to-pink-50 border-2 border-purple-200 p-6 rounded-3xl shadow flex items-start space-x-4">
+                        <div class="bg-purple-600 text-white text-3xl p-4 rounded-2xl shadow-md">
+                            <i class="fa-solid fa-cash-register"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-lg md:text-xl text-purple-950 header-font">Partner B: The Cashier</h3>
+                            <ul class="text-sm md:text-base text-slate-700 mt-3 space-y-2 list-disc pl-4 font-medium">
+                                <li>Checks the customer's shopping cart.</li>
+                                <li>Independently calculates the shopping total.</li>
+                                <li>Computes the exact change to 4 decimal places!</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-white p-4 rounded-2xl text-center text-sm md:text-base font-semibold max-w-xl mx-auto w-full flex justify-between items-center gap-4">
+                    <span>💡 Can both of you arrive at the same answer?</span>
+                    <button onclick="changeSlide(1)" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2 rounded-xl text-sm font-bold transition">View Instructions &rarr;</button>
+                </div>
+            </div>
+
+            <!-- Slide 5: Game Instructions with QR Code -->
+            <div id="slide-5" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest">Active QR Hub Activity</span>
+                    <h2 class="text-2xl md:text-4xl font-extrabold text-indigo-950 header-font">Sari-Sari Game Portal</h2>
+                    <p class="text-sm md:text-base text-slate-500">Scan the QR code or click the portal button below to launch the checkout activities!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center max-w-4xl mx-auto w-full">
+                    <!-- Instructions block -->
+                    <div class="space-y-4">
+                        <h3 class="font-bold text-xl text-indigo-950 header-font flex items-center gap-2 border-b-2 pb-2">
+                            <i class="fa-solid fa-gamepad text-indigo-600"></i> How to Play
+                        </h3>
+                        <div class="space-y-3">
+                            <div class="flex items-start space-x-3 text-sm md:text-base">
+                                <span class="bg-indigo-100 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">1</span>
+                                <p class="text-slate-700"><strong>Customer:</strong> Choose grocery items from the shelf and compute your checkout total.</p>
+                            </div>
+                            <div class="flex items-start space-x-3 text-sm md:text-base">
+                                <span class="bg-indigo-100 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">2</span>
+                                <p class="text-slate-700"><strong>Cashier:</strong> Independently add the values, take payment, and subtract to compute the exact change.</p>
+                            </div>
+                            <div class="flex items-start space-x-3 text-sm md:text-base">
+                                <span class="bg-indigo-100 text-indigo-800 font-bold px-2.5 py-0.5 rounded-full">3</span>
+                                <p class="text-slate-700"><strong>Teamwork:</strong> Compare outputs and fix calculation discrepancies to 4 decimal places!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-4">
+                            <a href="https://jonathangumapac-collab.github.io/Grade6Activities/" target="_blank" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3.5 rounded-2xl text-base shadow-md transition transform hover:-translate-y-1">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Portal Website
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- QR Code container -->
+                    <div class="flex flex-col items-center justify-center bg-white p-6 rounded-3xl border border-slate-200 shadow-md">
+                        <span class="text-sm font-bold text-slate-500 mb-2">SCAN WITH PHONE / TABLET</span>
+                        <div class="w-48 h-48 md:w-56 md:h-56 overflow-hidden rounded-2xl border-4 border-indigo-200 shadow-inner flex items-center justify-center bg-slate-100">
+                            <!-- Image reference image_6b75e7.png -->
+                            <img src="image_6b75e7.png" alt="Sari-Sari Game QR Link" class="w-full h-full object-contain">
+                        </div>
+                        <span class="text-xs text-slate-400 mt-2 italic">Classroom Simulator App Link</span>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-900 text-white p-3 rounded-2xl text-center text-sm">
+                    👩‍🏫 <em>Teacher Tip:</em> Circulate around the room to support student pairs as they compute!
+                </div>
+            </div>
+
+            <!-- Slide 6: During the Game Checklist -->
+            <div id="slide-6" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Self-Monitoring</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Remember During Play...</h2>
+                    <p class="text-sm text-slate-500 mt-1">As you work together, make sure you both check off these important habits!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto w-full my-auto">
+                    <!-- Rule Checklist -->
+                    <div class="space-y-4">
+                        <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-center space-x-3 hover:shadow transition">
+                            <input type="checkbox" id="check-solution" class="w-6 h-6 rounded text-indigo-600 focus:ring-indigo-400 cursor-pointer">
+                            <label for="check-solution" class="text-sm md:text-base font-semibold text-slate-700 cursor-pointer">Show complete pencil-and-paper solutions.</label>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-center space-x-3 hover:shadow transition">
+                            <input type="checkbox" id="check-align" class="w-6 h-6 rounded text-indigo-600 focus:ring-indigo-400 cursor-pointer">
+                            <label for="check-align" class="text-sm md:text-base font-semibold text-slate-700 cursor-pointer">Align decimal points carefully to prevent shifts.</label>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-center space-x-3 hover:shadow transition">
+                            <input type="checkbox" id="check-double" class="w-6 h-6 rounded text-indigo-600 focus:ring-indigo-400 cursor-pointer">
+                            <label for="check-double" class="text-sm md:text-base font-semibold text-slate-700 cursor-pointer">Double-check place value with zero padding.</label>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl shadow border border-slate-100 flex items-center space-x-3 hover:shadow transition">
+                            <input type="checkbox" id="check-explain" class="w-6 h-6 rounded text-indigo-600 focus:ring-indigo-400 cursor-pointer">
+                            <label for="check-explain" class="text-sm md:text-base font-semibold text-slate-700 cursor-pointer">Explain your math logic to your designated partner.</label>
+                        </div>
+                    </div>
+
+                    <!-- Focus Prompt Box -->
+                    <div class="bg-gradient-to-br from-indigo-950 to-slate-900 text-white p-6 rounded-3xl flex flex-col justify-between shadow-lg">
+                        <div>
+                            <span class="text-xs text-yellow-300 font-extrabold uppercase tracking-widest block mb-2">Guiding Prompt</span>
+                            <h3 class="text-lg md:text-xl font-bold header-font">How can you convince your partner that your answer is correct?</h3>
+                            <p class="text-sm md:text-base text-slate-300 mt-3 leading-relaxed">
+                                Don't just say, "I am right!" Explain by pointing at columns: <em>"Look, when I pad the empty thousandths with a zero, 12.45 becomes 12.4500, aligning perfectly with the thousandths."</em>
+                            </p>
+                        </div>
+                        <div class="border-t border-slate-800 pt-4 flex justify-between items-center mt-4">
+                            <span class="text-xs md:text-sm text-indigo-300 italic">Self-Regulation and Communication</span>
+                            <i class="fa-solid fa-comments text-indigo-400 text-2xl"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400 italic">Establishing neat habits builds conceptual clarity!</div>
+            </div>
+
+            <!-- Slide 7: Let's Compare Reflection & Discussion Timer -->
+            <div id="slide-7" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-purple-600 uppercase tracking-widest">Post-Game Assessment</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Let's Compare Answers!</h2>
+                    <p class="text-sm text-slate-500 mt-1">Reflect with your partner now. How well did the math sync up?</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto w-full my-auto items-stretch">
+                    <!-- Reflection Questions List -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+                        <h3 class="font-bold text-base md:text-lg text-indigo-950 border-b pb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-indigo-600"></i> Partner Reflection
+                        </h3>
+                        <ul class="space-y-2.5 text-sm md:text-base text-slate-700">
+                            <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">&#8226;</span> Did your answers match on the first try?</li>
+                            <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">&#8226;</span> If they didn't match, what caused the difference?</li>
+                            <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">&#8226;</span> Which step of carrying or borrowing caused a snag?</li>
+                            <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">&#8226;</span> How did you resolve the mistake together?</li>
+                            <li class="flex items-start gap-2"><span class="text-indigo-500 font-bold">&#8226;</span> Which mental strategies worked best for you?</li>
+                        </ul>
+                    </div>
+
+                    <!-- Interactive Group Discussion Timer Widget -->
+                    <div class="bg-gradient-to-br from-indigo-50 to-indigo-100 border border-indigo-200 p-6 rounded-3xl flex flex-col justify-between items-center text-center shadow-inner">
+                        <div>
+                            <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">Class Sync Timer</h3>
+                            <p class="text-xs text-indigo-600 mt-1">Use this time to sync solutions with your partner.</p>
+                        </div>
+                        <div class="text-5xl md:text-6xl font-mono font-extrabold text-indigo-900 my-4" id="reflection-timer-display">
+                            02:00
+                        </div>
+                        <div class="flex space-x-3">
+                            <button onclick="startDiscussionTimer()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-xs md:text-sm transition shadow-sm">
+                                <i class="fa-solid fa-play mr-1"></i> Start
+                            </button>
+                            <button onclick="pauseDiscussionTimer()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold px-6 py-2.5 rounded-xl text-xs md:text-sm transition shadow-sm">
+                                <i class="fa-solid fa-pause mr-1"></i> Pause
+                            </button>
+                            <button onclick="resetDiscussionTimer()" class="bg-slate-300 hover:bg-slate-400 text-slate-700 font-bold px-6 py-2.5 rounded-xl text-xs md:text-sm transition shadow-sm">
+                                <i class="fa-solid fa-undo mr-1"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-indigo-600 font-semibold italic">Peer learning boosts comprehension!</div>
+            </div>
+
+            <!-- Slide 8: Wants or Needs? Reflection Board -->
+            <div id="slide-8" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-emerald-600 uppercase tracking-widest">Financial & Values Integration</span>
+                    <h2 class="text-3xl md:text-5xl font-extrabold text-indigo-950 header-font">Wants or Needs?</h2>
+                    <p class="text-sm md:text-base text-slate-500 mt-1">Think beyond the calculations and examine your real-world choices.</p>
+                </div>
+
+                <!-- Focused Question Box -->
+                <div class="max-w-4xl mx-auto w-full bg-white rounded-3xl border-2 border-indigo-200 p-8 shadow-md my-auto flex flex-col items-center justify-center space-y-6">
+                    <div class="bg-indigo-50 border-l-8 border-indigo-600 p-6 rounded-r-3xl w-full">
+                        <span class="text-xs uppercase tracking-widest font-bold text-indigo-600 block mb-2">Classroom Observation Probe</span>
+                        <h3 class="text-xl md:text-3xl font-bold text-indigo-950 leading-relaxed header-font">
+                            "Before proceeding to the lesson proper, look at the items you added in your cart. Are the items more of wants or needs?"
+                        </h3>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full pt-4">
+                        <div class="bg-emerald-50 border border-emerald-200 p-5 rounded-2xl">
+                            <h4 class="font-bold text-emerald-950 text-base flex items-center gap-2 mb-2">
+                                <span class="bg-emerald-500 text-white rounded-full p-1 text-xs w-6 h-6 flex items-center justify-center">🟢</span>
+                                <span>Essential Needs</span>
+                            </h4>
+                            <p class="text-sm text-slate-700">What keeps us healthy and secure? (e.g. rice, clean drinking water, fresh soap, vitamins)</p>
+                        </div>
+                        <div class="bg-blue-50 border border-blue-200 p-5 rounded-2xl">
+                            <h4 class="font-bold text-blue-950 text-base flex items-center gap-2 mb-2">
+                                <span class="bg-blue-500 text-white rounded-full p-1 text-xs w-6 h-6 flex items-center justify-center">🔵</span>
+                                <span>Personal Wants</span>
+                            </h4>
+                            <p class="text-sm text-slate-700">What is nice to have but not vital? (e.g. sweet candy treats, soft drinks, luxury gadgets, gaming tokens)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 text-slate-100 p-4 rounded-2xl text-center text-sm md:text-base">
+                    💡 <strong>Spend Wisely:</strong> Aligning family budgets to the tenth and hundredth decimal place helps secure essential items first!
+                </div>
+            </div>
+
+            <!-- Slide 9: Let's Learn From Each Other Strategy Board -->
+            <div id="slide-9" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Interactive Shared Corkboard</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Share Your Strategies</h2>
+                    <p class="text-sm text-slate-500 mt-1">Post your secret helper techniques so the entire class can view and sync!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-2">
+                    <!-- Left: Interactive Form to Add Sticky Note -->
+                    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
+                        <div>
+                            <h3 class="font-bold text-sm text-slate-900 mb-1">Add Strategy Card</h3>
+                            <p class="text-xs text-slate-500">Write down helpful hints like padding with zeros or aligning columns.</p>
+                        </div>
+                        <div class="space-y-3 flex-1 flex flex-col justify-center">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Strategy Text:</label>
+                                <textarea id="sticky-text-input" placeholder="e.g. Put trailing zeros at the end of decimal places so columns look nice and aligned!" class="w-full h-24 p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-400" max="100"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Your Name:</label>
+                                <input type="text" id="sticky-author" placeholder="e.g. Mateo" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                        </div>
+                        <button onclick="postStickyNote()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold py-3 rounded-xl transition shadow-md">
+                            Post to Board
+                        </button>
+                    </div>
+
+                    <!-- Right: Virtual Corkboard (2 columns) -->
+                    <div class="col-span-1 md:col-span-2 bg-amber-50/50 rounded-2xl border-2 border-dashed border-amber-200 p-4 relative overflow-hidden flex flex-wrap gap-4 items-start justify-start content-start" id="virtual-corkboard">
+                        <!-- Standard fallback sticky notes -->
+                        <div class="bg-yellow-100 p-4 rounded shadow-sm text-sm text-slate-800 w-44 rotate-1 border-l-4 border-yellow-400">
+                            <p class="font-medium italic">"Pad empty columns with zeros!"</p>
+                            <span class="block text-right font-bold text-xs text-slate-500 mt-2">&mdash; Teacher Sarah</span>
+                        </div>
+                        <div class="bg-blue-100 p-4 rounded shadow-sm text-sm text-slate-800 w-44 -rotate-2 border-l-4 border-blue-400">
+                            <p class="font-medium italic">"Always line up decimal points first."</p>
+                            <span class="block text-right font-bold text-xs text-slate-500 mt-2">&mdash; Sophia</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400">Classroom observations build collaborative reasoning.</div>
+            </div>
+
+            <!-- Slide 10: Spot the Mistake Interactive Quiz -->
+            <div id="slide-10" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-red-600 uppercase tracking-widest">Critical Assessment Challenge</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Spot the Mistake!</h2>
+                    <p class="text-sm text-slate-500">Examine the student solutions carefully. Click on the math work that shows correct alignment!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto max-w-4xl mx-auto w-full">
+                    <!-- Option A Card -->
+                    <div onclick="selectMistakeQuiz('option-a')" id="card-option-a" class="cursor-pointer bg-white p-6 rounded-3xl border-4 border-slate-200 hover:border-indigo-400 transition transform hover:scale-102 shadow flex flex-col justify-between space-y-3">
+                        <div class="flex justify-between items-center pb-2 border-b">
+                            <span class="text-sm font-extrabold text-slate-500">SOLUTION A</span>
+                            <span class="bg-slate-100 text-slate-700 text-xs font-bold px-2.5 py-1 rounded-full">Right Aligned</span>
+                        </div>
+                        <div class="font-mono text-2xl text-slate-800 py-6 text-center">
+                            <div class="space-y-1 inline-block text-left">
+                                <p class="tracking-widest">&nbsp;&nbsp;12.45</p>
+                                <p class="tracking-widest">+&nbsp;&nbsp;3.7</p>
+                                <p class="border-b-2 border-slate-800 tracking-widest">------</p>
+                                <p class="tracking-widest">&nbsp;&nbsp;12.82</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <span class="inline-block text-sm bg-slate-100 px-4 py-2 rounded-xl font-bold text-slate-700">Select This Work</span>
+                        </div>
+                    </div>
+
+                    <!-- Option B Card -->
+                    <div onclick="selectMistakeQuiz('option-b')" id="card-option-b" class="cursor-pointer bg-white p-6 rounded-3xl border-4 border-slate-200 hover:border-indigo-400 transition transform hover:scale-102 shadow flex flex-col justify-between space-y-3">
+                        <div class="flex justify-between items-center pb-2 border-b">
+                            <span class="text-sm font-extrabold text-slate-500">SOLUTION B</span>
+                            <span class="bg-indigo-100 text-indigo-700 text-xs font-bold px-2.5 py-1 rounded-full">Decimal Aligned</span>
+                        </div>
+                        <div class="font-mono text-2xl text-slate-800 py-6 text-center">
+                            <div class="space-y-1 inline-block text-left">
+                                <p class="tracking-widest">&nbsp;12.45</p>
+                                <p class="tracking-widest">+&nbsp;3.70</p>
+                                <p class="border-b-2 border-slate-800 tracking-widest">------</p>
+                                <p class="tracking-widest">&nbsp;16.15</p>
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <span class="inline-block text-sm bg-slate-100 px-4 py-2 rounded-xl font-bold text-slate-700">Select This Work</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback Display Box -->
+                <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-2xl text-center text-sm md:text-base max-w-xl mx-auto w-full min-h-[60px] flex items-center justify-center">
+                    <p id="mistake-quiz-feedback" class="text-slate-600 font-semibold italic">Choose either Option A or Option B above to verify your understanding!</p>
+                </div>
+            </div>
+
+            <!-- Slide 11: Common Mistakes -->
+            <div id="slide-11" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-amber-600 uppercase tracking-widest">Math Warnings</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Common Decimal Mistakes</h2>
+                    <p class="text-sm text-slate-500">Turn to your neighbor & talk. Which mistake have you encountered in the past?</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 max-w-5xl mx-auto w-full my-auto">
+                    <!-- Trap 1 -->
+                    <div onclick="revealTrap(this)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow transition text-center flex flex-col justify-between h-44">
+                        <div class="text-red-500 text-2xl mb-1"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800">Misaligned Decimals</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 line-clamp-3">Lining up numbers by the right edge instead of the decimals.</p>
+                        <span class="text-xs bg-red-50 text-red-800 rounded px-2.5 py-1 mt-2 block font-bold">Tap to See Fix</span>
+                    </div>
+
+                    <!-- Trap 2 -->
+                    <div onclick="revealTrap(this)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow transition text-center flex flex-col justify-between h-44">
+                        <div class="text-red-500 text-2xl mb-1"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800">Forgetting to Regroup</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 line-clamp-3">Adding columns but omitting the carried tens values.</p>
+                        <span class="text-xs bg-red-50 text-red-800 rounded px-2.5 py-1 mt-2 block font-bold">Tap to See Fix</span>
+                    </div>
+
+                    <!-- Trap 3 -->
+                    <div onclick="revealTrap(this)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow transition text-center flex flex-col justify-between h-44">
+                        <div class="text-red-500 text-2xl mb-1"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800">Borrowing Errors</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 line-clamp-3">Subtracting smaller digits without borrowing leftwards.</p>
+                        <span class="text-xs bg-red-50 text-red-800 rounded px-2.5 py-1 mt-2 block font-bold">Tap to See Fix</span>
+                    </div>
+
+                    <!-- Trap 4 -->
+                    <div onclick="revealTrap(this)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-red-400 hover:shadow transition text-center flex flex-col justify-between h-44">
+                        <div class="text-red-500 text-2xl mb-1"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800">Ignoring Place Value</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 line-clamp-3">Confusing thousandths with ten-thousandths columns.</p>
+                        <span class="text-xs bg-red-50 text-red-800 rounded px-2.5 py-1 mt-2 block font-bold">Tap to See Fix</span>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-900 text-white p-3 md:p-4 rounded-2xl text-center text-sm md:text-base max-w-xl mx-auto w-full">
+                    🤔 <strong>Turn and Talk:</strong> Share with a seatmate how to steer clear of these pitfalls!
+                </div>
+            </div>
+
+            <!-- Slide 12: Let's Explain Our Thinking (Interactive Prompt Generator) -->
+            <div id="slide-12" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Metacognition and Reflection</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Explain Your Thinking!</h2>
+                    <p class="text-sm text-slate-500">Spin the Sentence Wheel to get a prompt, then share your math experience aloud!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 my-auto max-w-4xl mx-auto w-full items-center">
+                    <!-- Left Column: Simple Interactive Wheel Panel -->
+                    <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm flex flex-col items-center justify-center space-y-4">
+                        <div class="relative w-44 h-44 rounded-full border-4 border-indigo-700 bg-gradient-to-tr from-indigo-50 to-indigo-100 flex items-center justify-center shadow-lg" id="sentence-wheel">
+                            <i class="fa-solid fa-arrows-spin text-6xl text-indigo-600 animate-spin" id="wheel-spinner-icon" style="animation-duration: 4s;"></i>
+                            <div class="absolute top-0 bottom-0 left-1/2 w-1 bg-indigo-700 transform -translate-x-1/2"></div>
+                            <div class="absolute left-0 right-0 top-1/2 h-1 bg-indigo-700 transform -translate-y-1/2"></div>
+                        </div>
+                        <button onclick="spinThinkingWheel()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-8 py-3 rounded-2xl text-sm md:text-base transition transform hover:-translate-y-0.5 shadow">
+                            <i class="fa-solid fa-rotate mr-1"></i> Spin Prompt Wheel!
+                        </button>
+                    </div>
+
+                    <!-- Right Column: Sentence Starter Display Box -->
+                    <div class="bg-gradient-to-br from-indigo-950 to-indigo-900 text-white p-8 rounded-3xl shadow flex flex-col justify-between min-h-[220px]">
+                        <div>
+                            <span class="text-xs text-yellow-300 font-extrabold uppercase tracking-widest">Active Sentence Starter</span>
+                            <div class="text-lg md:text-2xl font-bold text-slate-100 mt-4 italic header-font leading-relaxed" id="sentence-prompt-text">
+                                "Click the spin button to select a prompt!"
+                            </div>
+                        </div>
+                        <div class="text-xs md:text-sm text-slate-400 border-t border-slate-800 pt-4 mt-4">
+                            Take a deep breath and share with classmates using this phrase!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400">Oral reasoning turns numerical methods into lasting knowledge.</div>
+            </div>
+
+            <!-- Slide 13: Mini Kahoot-Style Review Game -->
+            <div id="slide-13" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-pink-600 uppercase tracking-widest">Kahoot-Style Practice</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-indigo-950 header-font flex justify-center items-center gap-2">
+                        🎮 Playful Math Challenge!
+                    </h2>
+                    <p class="text-sm text-slate-500">Quick-fire choices! Read, compute accurately, and select correct solutions.</p>
+                </div>
+
+                <!-- Review game panel -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm max-w-3xl mx-auto w-full my-auto flex flex-col justify-between min-h-[260px]">
+                    <div id="kahoot-play-zone">
+                        <div class="flex justify-between items-center text-sm text-slate-500 border-b pb-2 mb-3">
+                            <span>Question <span id="kahoot-q-num" class="font-bold text-indigo-600">1</span> of 3</span>
+                            <span class="text-pink-600 font-extrabold flex items-center gap-1.5">
+                                <i class="fa-solid fa-clock"></i> <span id="kahoot-timer">20</span>s
+                            </span>
+                        </div>
+                        <h3 class="font-extrabold text-base md:text-xl text-slate-800 mb-6" id="kahoot-question-text">
+                            Solve: 2.1250 + 1.5025 = ?
+                        </h3>
+                        <div class="grid grid-cols-2 gap-4" id="kahoot-options-grid">
+                            <button onclick="submitKahootAnswer(this, 0)" class="bg-red-500 hover:bg-red-600 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition">
+                                <span class="bg-white/20 px-2 py-0.5 rounded">▲</span> <span class="opt-text">3.6275</span>
+                            </button>
+                            <button onclick="submitKahootAnswer(this, 1)" class="bg-blue-500 hover:bg-blue-600 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition">
+                                <span class="bg-white/20 px-2 py-0.5 rounded">■</span> <span class="opt-text">3.1250</span>
+                            </button>
+                            <button onclick="submitKahootAnswer(this, 2)" class="bg-yellow-500 hover:bg-yellow-600 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition">
+                                <span class="bg-white/20 px-2 py-0.5 rounded">●</span> <span class="opt-text">4.2500</span>
+                            </button>
+                            <button onclick="submitKahootAnswer(this, 3)" class="bg-green-500 hover:bg-green-600 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition">
+                                <span class="bg-white/20 px-2 py-0.5 rounded">◆</span> <span class="opt-text">2.5025</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Kahoot score summary (hidden until end of quiz) -->
+                    <div id="kahoot-end-zone" class="hidden text-center py-8 space-y-4">
+                        <h4 class="text-2xl font-bold text-emerald-800 flex items-center justify-center gap-2">
+                            🎉 Quiz Completed!
+                        </h4>
+                        <p class="text-base md:text-lg text-slate-700 font-medium">
+                            Your Final Score: <span id="kahoot-final-score" class="text-indigo-600 font-extrabold text-2xl">0</span> points
+                        </p>
+                        <button onclick="restartKahootQuiz()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold px-6 py-3 rounded-xl transition shadow-md">
+                            Play Again
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400 italic">Double check decimal alignments before submitting!</div>
+            </div>
+
+            <!-- Slide 14: Discuss Tough Questions -->
+            <div id="slide-14" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Constructive Discussion</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Discuss Tough Questions</h2>
+                    <p class="text-sm text-slate-500">Examine the math rules behind the review items with your seatmate!</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto w-full my-auto">
+                    <!-- Q1 Info Card -->
+                    <div onclick="selectToughQuestion(1)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow transition flex flex-col justify-between h-48">
+                        <div class="flex justify-between items-center pb-2 border-b">
+                            <span class="text-xs font-bold text-slate-400">DECIMAL SUM</span>
+                            <span class="bg-indigo-50 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-bold">Q1 Review</span>
+                        </div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800 mt-2">2.1250 + 1.5025</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 leading-relaxed">No regrouping required! Sum digit-by-digit matching correct decimal locations to arrive at <strong>3.6275</strong>.</p>
+                        <span class="text-xs bg-indigo-50 text-indigo-800 rounded px-2 py-1 mt-2 block font-semibold text-center">Tap to View Solution</span>
+                    </div>
+
+                    <!-- Q2 Info Card -->
+                    <div onclick="selectToughQuestion(2)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow transition flex flex-col justify-between h-48">
+                        <div class="flex justify-between items-center pb-2 border-b">
+                            <span class="text-xs font-bold text-slate-400">DECIMAL DIFFERENCE</span>
+                            <span class="bg-indigo-50 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-bold">Q2 Review</span>
+                        </div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800 mt-2">5.0000 - 1.2500</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 leading-relaxed">Borrowing necessary! Zero digits require sequential conversion from unit place to produce <strong>3.7500</strong>.</p>
+                        <span class="text-xs bg-indigo-50 text-indigo-800 rounded px-2 py-1 mt-2 block font-semibold text-center">Tap to View Solution</span>
+                    </div>
+
+                    <!-- Q3 Info Card -->
+                    <div onclick="selectToughQuestion(3)" class="cursor-pointer bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow transition flex flex-col justify-between h-48">
+                        <div class="flex justify-between items-center pb-2 border-b">
+                            <span class="text-xs font-bold text-slate-400">UNEVEN PADDING</span>
+                            <span class="bg-indigo-50 text-indigo-800 text-xs px-2.5 py-0.5 rounded-full font-bold">Q3 Review</span>
+                        </div>
+                        <h3 class="font-bold text-sm md:text-base text-slate-800 mt-2">12.5000 - 3.1250</h3>
+                        <p class="text-xs text-slate-500 italic mt-1 leading-relaxed">Align decimals first and use trailing zero placeholders to secure accurate 4-place calculations yielding <strong>9.3750</strong>.</p>
+                        <span class="text-xs bg-indigo-50 text-indigo-800 rounded px-2 py-1 mt-2 block font-semibold text-center">Tap to View Solution</span>
+                    </div>
+                </div>
+
+                <!-- Custom Popup Modal overlay styled statically/dynamically -->
+                <div id="solution-overlay-box" class="hidden bg-slate-900 text-white p-4 rounded-2xl text-center text-sm md:text-base max-w-xl mx-auto w-full border border-slate-800 shadow-lg">
+                    <!-- Text changes depending on clicked breakdown -->
+                </div>
+            </div>
+
+            <!-- Slide 15: Exit Reflection and Confidence Check -->
+            <div id="slide-15" class="slide-item w-full h-full hidden flex flex-col justify-between space-y-4">
+                <div class="text-center">
+                    <span class="text-sm font-bold text-indigo-600 uppercase tracking-widest">Self-Assessment</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-indigo-950 header-font">Before You Leave...</h2>
+                    <p class="text-sm text-slate-500 mt-1">Reflect honestly on today's learning and secure your certificate of mastery!</p>
+                </div>
+
+                <!-- Interactive Exit Form -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto w-full my-auto" id="exit-ticket-form-container">
+                    <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">Enter Your Name:</label>
+                            <input type="text" id="exit-student-name" placeholder="Classroom Hero Name" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 font-semibold text-sm focus:ring-2 focus:ring-indigo-400">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">Today I learned...</label>
+                            <textarea id="exit-reflection-1" placeholder="Summarize your main mathematical takeaways..." class="w-full h-16 p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-400" max="100"></textarea>
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-bold text-slate-700">One thing I need to practice:</label>
+                            <textarea id="exit-reflection-2" placeholder="Tell us what needs more practice..." class="w-full h-16 p-3 text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-indigo-400" max="100"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Rating and submit -->
+                    <div class="bg-gradient-to-br from-indigo-50 to-blue-50 border border-indigo-100 p-5 rounded-3xl flex flex-col justify-between shadow-inner space-y-4">
+                        <div class="text-center">
+                            <h3 class="text-sm font-bold text-indigo-950 uppercase tracking-wide">CONFIDENCE CHECK</h3>
+                            <p class="text-xs text-indigo-600 mt-1">Rate your overall mastery level!</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 my-2">
+                            <button onclick="selectFinalConfidence(this, 'teach')" class="exit-emoji-btn flex flex-col items-center bg-white p-3 border rounded-2xl hover:border-emerald-400 transition" data-val="teach">
+                                <span class="text-3xl">😊</span>
+                                <span class="text-xs font-bold text-slate-700 mt-2">Can Teach It</span>
+                            </button>
+                            <button onclick="selectFinalConfidence(this, 'understand')" class="exit-emoji-btn flex flex-col items-center bg-white p-3 border rounded-2xl hover:border-yellow-400 transition" data-val="understand">
+                                <span class="text-3xl">🙂</span>
+                                <span class="text-xs font-bold text-slate-700 mt-2">Understand It</span>
+                            </button>
+                            <button onclick="selectFinalConfidence(this, 'practice')" class="exit-emoji-btn flex flex-col items-center bg-white p-3 border rounded-2xl hover:border-red-400 transition" data-val="practice">
+                                <span class="text-3xl">😐</span>
+                                <span class="text-xs font-bold text-slate-700 mt-2">Need Practice</span>
+                            </button>
+                        </div>
+                        <button onclick="submitExitSlip()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 rounded-xl text-sm md:text-base transition shadow-md">
+                            Submit Exit Slip & Print Certificate
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Printable Certificate Zone (Hidden until submitted) -->
+                <div id="printable-certificate-box" class="hidden max-w-xl mx-auto bg-gradient-to-br from-amber-50 to-orange-100 border-4 border-amber-400 p-6 rounded-3xl shadow-lg text-center relative overflow-hidden">
+                    <div class="absolute -top-10 -right-10 bg-yellow-400 w-24 h-24 rounded-full rotate-45 flex items-center justify-center font-extrabold text-indigo-950 text-xs shadow">MASTERY</div>
+                    <h3 class="header-font text-2xl font-bold text-indigo-950 mb-2">🏆 Certificate of Achievement</h3>
+                    <p class="text-xs text-slate-600">This certifies that</p>
+                    <h4 class="text-lg md:text-xl font-extrabold text-indigo-600 underline my-2" id="cert-student-name">Classroom Hero</h4>
+                    <p class="text-sm text-slate-700 leading-relaxed px-4">
+                        Has successfully completed the <strong>Adding & Subtracting Decimals Up to 4 Places Mastery Deck</strong> with confidence and honor.
+                    </p>
+                    <div class="mt-4 flex justify-center gap-3">
+                        <button onclick="window.print()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">Print</button>
+                        <button onclick="resetExitSlip()" class="bg-slate-300 hover:bg-slate-400 text-slate-700 text-xs font-bold px-4 py-2 rounded-lg transition">Back to Form</button>
+                    </div>
+                </div>
+
+                <div class="text-center text-xs text-slate-400 italic">Excellent job exploring mathematical logic today!</div>
+            </div>
+
+        </div>
+
+        <!-- Presentation Navigation Controls footer -->
+        <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between border-t-4 border-indigo-700 z-10">
+            <button onclick="prevSlide()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl transition text-xs md:text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed" id="prev-btn" disabled>
+                <i class="fa-solid fa-chevron-left"></i> Previous
+            </button>
+            
+            <!-- Quick Slide Jump Selector Menu -->
+            <div class="relative">
+                <select id="jump-slide-select" onchange="jumpToSlide(this.value)" class="bg-indigo-950 text-white font-bold text-xs md:text-sm px-4 py-2.5 rounded-xl border border-indigo-700 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+                    <option value="1">Slide 1: Title & Overview</option>
+                    <option value="2">Slide 2: Learning Targets</option>
+                    <option value="3">Slide 3: Recall Warm-up</option>
+                    <option value="4">Slide 4: Supermarket Game</option>
+                    <option value="5">Slide 5: Game Hub Portal</option>
+                    <option value="6">Slide 6: Practice Habits</option>
+                    <option value="7">Slide 7: Discuss & Reflect</option>
+                    <option value="8">Slide 8: Wants or Needs?</option>
+                    <option value="9">Slide 9: Share Your Strategies</option>
+                    <option value="10">Slide 10: Spot the Mistake</option>
+                    <option value="11">Slide 11: Common Pitfalls</option>
+                    <option value="12">Slide 12: Spinning Prompt Wheel</option>
+                    <option value="13">Slide 13: Review Game (Kahoot)</option>
+                    <option value="14">Slide 14: Discuss Tough Questions</option>
+                    <option value="15">Slide 15: Reflection Ticket</option>
+                </select>
+            </div>
+
+            <button onclick="nextSlide()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-4 py-2.5 rounded-xl transition text-xs md:text-sm flex items-center gap-2" id="next-btn">
+                Next <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+
+    </div>
+
+    <!-- Cloud Integration & Storage Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, increment, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Application State Configs
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'decimals-presentation-default';
+        let db = null;
+        let auth = null;
+        let userConnected = false;
+
+        // Initialize Firebase on load
+        async function setupCloudSync() {
+            if (typeof __firebase_config === 'undefined') {
+                console.warn("Firebase configuration not found. Running in offline/fallback mode.");
+                return;
+            }
+
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Check and perform Authentication first (Rule 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userConnected = true;
+                        document.getElementById('sync-badge').classList.remove('hidden');
+                        listenToConfidenceVotes();
+                        listenToClassroomStrategies();
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase cloud startup error:", error);
+            }
+        }
+
+        // Realtime Confidence Votes Listener (Rule 1 / Rule 2)
+        function listenToConfidenceVotes() {
+            if (!db) return;
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'confidence_votes', 'slide2');
+            onSnapshot(docRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const data = snapshot.data();
+                    document.getElementById('vote-great-count').innerText = data.great || 0;
+                    document.getElementById('vote-okay-count').innerText = data.okay || 0;
+                    document.getElementById('vote-help-count').innerText = data.help || 0;
+                }
+            }, (error) => console.error("Error reading live votes:", error));
+        }
+
+        // Realtime Sticky Notes Listener (Rule 1 / Rule 2)
+        function listenToClassroomStrategies() {
+            if (!db) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'strategies');
+            onSnapshot(colRef, (snapshot) => {
+                const corkboard = document.getElementById('virtual-corkboard');
+                
+                // Clear any dynamic notes, but keep standard default fallbacks initially
+                const notes = [];
+                snapshot.forEach((doc) => {
+                    notes.push(doc.data());
+                });
+
+                // Update UI notes securely
+                if (notes.length > 0) {
+                    // Filter down to preserve standard local fallback styling
+                    const dynamicContainer = document.querySelectorAll('.dynamic-sticky');
+                    dynamicContainer.forEach(el => el.remove());
+
+                    const colors = [
+                        'bg-yellow-100 border-yellow-400', 
+                        'bg-blue-100 border-blue-400', 
+                        'bg-pink-100 border-pink-400', 
+                        'bg-green-100 border-green-400', 
+                        'bg-purple-100 border-purple-400'
+                    ];
+
+                    notes.forEach((note, index) => {
+                        const randColor = colors[index % colors.length];
+                        const randRotation = (index % 2 === 0 ? 2 : -2);
+                        
+                        const noteDiv = document.createElement('div');
+                        noteDiv.className = `${randColor} p-4 rounded shadow-sm text-sm text-slate-800 w-44 border-l-4 dynamic-sticky`;
+                        noteDiv.style.transform = `rotate(${randRotation}deg)`;
+                        noteDiv.innerHTML = `
+                            <p class="font-medium italic">"${escapeHtml(note.text)}"</p>
+                            <span class="block text-right font-bold text-xs text-slate-500 mt-2">&mdash; ${escapeHtml(note.author)}</span>
+                        `;
+                        corkboard.appendChild(noteDiv);
+                    });
+                }
+            }, (error) => console.error("Error reading strategy feed:", error));
+        }
+
+        // Global functions exposed to window object for user trigger buttons
+        window.voteConfidence = async function(level) {
+            playChime('success');
+            triggerConfetti();
+
+            if (!db || !userConnected) {
+                // Offline fallback increment
+                const el = document.getElementById(`vote-${level}-count`);
+                el.innerText = parseInt(el.innerText) + 1;
+                return;
+            }
+
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'confidence_votes', 'slide2');
+                const docSnap = await getDoc(docRef);
+                if (!docSnap.exists()) {
+                    await setDoc(docRef, { great: 0, okay: 0, help: 0 });
+                }
+                const updates = {};
+                updates[level] = increment(1);
+                await updateDoc(docRef, updates);
+            } catch (err) {
+                console.error("Failed submitting poll vote:", err);
+            }
+        };
+
+        window.postStickyNote = async function() {
+            const textInput = document.getElementById('sticky-text-input');
+            const authorInput = document.getElementById('sticky-author');
+            const text = textInput.value.trim();
+            const author = authorInput.value.trim();
+
+            if (!text || !author) {
+                playChime('error');
+                return;
+            }
+
+            playChime('success');
+            triggerConfetti();
+
+            if (!db || !userConnected) {
+                // Local layout update in case offline
+                const corkboard = document.getElementById('virtual-corkboard');
+                const noteDiv = document.createElement('div');
+                noteDiv.className = `bg-pink-100 p-4 rounded shadow-sm text-sm text-slate-800 w-44 border-l-4 dynamic-sticky`;
+                noteDiv.innerHTML = `
+                    <p class="font-medium italic">"${escapeHtml(text)}"</p>
+                    <span class="block text-right font-bold text-xs text-slate-500 mt-2">&mdash; ${escapeHtml(author)}</span>
+                `;
+                corkboard.appendChild(noteDiv);
+                textInput.value = '';
+                authorInput.value = '';
+                return;
+            }
+
+            try {
+                const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'strategies');
+                await addDoc(colRef, {
+                    text: text,
+                    author: author,
+                    timestamp: new Date().getTime()
+                });
+                textInput.value = '';
+                authorInput.value = '';
+            } catch (err) {
+                console.error("Failed submitting strategic advice note:", err);
+            }
+        };
+
+        // Utility helper to secure HTML inputs
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Run initiation
+        setupCloudSync();
+    </script>
+
+    <script>
+        let currentSlide = 1;
+        const totalSlides = 15;
+        let soundEnabled = true;
+
+        // Sound System Web Audio Synthesis Helpers
+        let audioCtx = null;
+        function playChime(type) {
+            if (!soundEnabled) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                const now = audioCtx.currentTime;
+                if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, now); 
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); 
+                    osc.frequency.setValueAtTime(783.99, now + 0.2); 
+                    osc.frequency.setValueAtTime(1046.50, now + 0.3); 
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    osc.start(now);
+                    osc.stop(now + 0.5);
+                } else if (type === 'error') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.3);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } else if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(700, now);
+                    gain.gain.setValueAtTime(0.08, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.05);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                }
+            } catch (e) {
+                console.warn('Audio synthesis disabled or blocked.', e);
+            }
+        }
+
+        // Toggle sound tracking
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-lg text-emerald-400';
+                playChime('click');
+            } else {
+                icon.className = 'fa-solid fa-volume-xmark text-lg text-slate-400';
+            }
+        }
+
+        // Deck Slide Navigations
+        function changeSlide(direction) {
+            playChime('click');
+            document.getElementById(`slide-${currentSlide}`).classList.add('hidden');
+            currentSlide += direction;
+            if (currentSlide < 1) currentSlide = 1;
+            if (currentSlide > totalSlides) currentSlide = totalSlides;
+            document.getElementById(`slide-${currentSlide}`).classList.remove('hidden');
+            updateSlideUI();
+        }
+
+        function jumpToSlide(slideNum) {
+            playChime('click');
+            document.getElementById(`slide-${currentSlide}`).classList.add('hidden');
+            currentSlide = parseInt(slideNum);
+            document.getElementById(`slide-${currentSlide}`).classList.remove('hidden');
+            updateSlideUI();
+        }
+
+        function prevSlide() {
+            if (currentSlide > 1) changeSlide(-1);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides) changeSlide(1);
+        }
+
+        function updateSlideUI() {
+            document.getElementById('current-slide-num').innerText = currentSlide;
+            document.getElementById('jump-slide-select').value = currentSlide;
+            document.getElementById('prev-btn').disabled = (currentSlide === 1);
+            document.getElementById('next-btn').disabled = (currentSlide === totalSlides);
+        }
+
+        // Key Press Listeners
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                prevSlide();
+            } else if (event.key === 'ArrowRight') {
+                nextSlide();
+            }
+        });
+
+        // Flashcard flip trigger
+        function flipCard(cardElement) {
+            playChime('click');
+            cardElement.classList.toggle('flipped');
+        }
+
+        // Slide 10: Spot the Mistake Checker Action
+        function selectMistakeQuiz(choice) {
+            const cardA = document.getElementById('card-option-a');
+            const cardB = document.getElementById('card-option-b');
+            const feedbackText = document.getElementById('mistake-quiz-feedback');
+
+            if (choice === 'option-b') {
+                playChime('success');
+                triggerConfetti();
+                cardB.classList.remove('border-slate-200');
+                cardB.classList.add('border-emerald-500');
+                cardA.classList.remove('border-indigo-400', 'border-red-500');
+                cardA.classList.add('border-slate-200');
+                feedbackText.className = "text-emerald-700 font-bold text-base";
+                feedbackText.innerHTML = `🎉 Correct! Solution B is accurate because the decimals are perfectly lined up, and trailing zero placeholders ensure neat addition columns.`;
+            } else {
+                playChime('error');
+                cardA.classList.remove('border-slate-200');
+                cardA.classList.add('border-red-500');
+                cardB.classList.remove('border-indigo-400', 'border-emerald-500');
+                cardB.classList.add('border-slate-200');
+                feedbackText.className = "text-red-700 font-semibold text-base";
+                feedbackText.innerHTML = `❌ Incorrect. Solution A is misaligned! The "3.7" has been right-aligned against the hundredths place of "12.45" by mistake.`;
+            }
+        }
+
+        // Slide 11: Common Warning Pitfalls
+        function revealTrap(element) {
+            playChime('click');
+            const tag = element.querySelector('span');
+            if (tag.innerText === 'Tap to See Fix') {
+                tag.innerText = 'FIXED!';
+                tag.className = 'text-xs bg-emerald-100 text-emerald-800 rounded px-2.5 py-1 mt-2 block font-bold';
+                element.classList.add('border-emerald-400', 'bg-emerald-50/20');
+            } else {
+                tag.innerText = 'Tap to See Fix';
+                tag.className = 'text-xs bg-red-50 text-red-800 rounded px-2.5 py-1 mt-2 block font-bold';
+                element.classList.remove('border-emerald-400', 'bg-emerald-50/20');
+            }
+        }
+
+        // Slide 12: Spinning Prompts Wheel
+        const prompts = [
+            "I know my answer is correct because the column sums matched exactly up to 4 decimal places.",
+            "My strategy was to write out trailing zeros immediately to ensure all columns were full.",
+            "The hardest part was managing borrowing from multiple consecutive zeros.",
+            "I solved it by checking with my partner and explaining each step out loud."
+        ];
+
+        function spinThinkingWheel() {
+            playChime('click');
+            const icon = document.getElementById('wheel-spinner-icon');
+            const textDiv = document.getElementById('sentence-prompt-text');
+
+            icon.classList.remove('animate-spin');
+            void icon.offsetWidth; // Force element reflow
+            icon.classList.add('animate-spin');
+            icon.style.animationDuration = '0.5s';
+
+            setTimeout(() => {
+                icon.style.animationDuration = '4s';
+                const chosen = prompts[Math.floor(Math.random() * prompts.length)];
+                textDiv.innerText = `"${chosen}"`;
+                playChime('success');
+                triggerConfetti();
+            }, 1000);
+        }
+
+        // Slide 13: Quiz controllers
+        let kahootState = {
+            currentQ: 0,
+            score: 0,
+            timer: 20,
+            interval: null
+        };
+
+        const kahootQuestions = [
+            {
+                q: "Solve: 2.1250 + 1.5025 = ?",
+                opts: ["3.6275", "3.1250", "4.2500", "2.5025"],
+                correct: 0
+            },
+            {
+                q: "What is 5.0000 - 1.2500?",
+                opts: ["4.7500", "3.7500", "3.2500", "4.2500"],
+                correct: 1
+            },
+            {
+                q: "Calculate: 12.5000 - 3.1250",
+                opts: ["9.3750", "8.3750", "9.1250", "10.0000"],
+                correct: 0
+            }
+        ];
+
+        function startKahootQuiz() {
+            clearInterval(kahootState.interval);
+            kahootState.currentQ = 0;
+            kahootState.score = 0;
+            loadKahootQuestion();
+        }
+
+        function loadKahootQuestion() {
+            const qData = kahootQuestions[kahootState.currentQ];
+            document.getElementById('kahoot-q-num').innerText = kahootState.currentQ + 1;
+            document.getElementById('kahoot-question-text').innerText = qData.q;
+            
+            const buttons = document.querySelectorAll('#kahoot-options-grid button');
+            buttons.forEach((btn, idx) => {
+                btn.querySelector('.opt-text').innerText = qData.opts[idx];
+                btn.className = getKahootButtonColorClass(idx);
+                btn.disabled = false;
+            });
+
+            kahootState.timer = 20;
+            document.getElementById('kahoot-timer').innerText = kahootState.timer;
+            
+            clearInterval(kahootState.interval);
+            kahootState.interval = setInterval(() => {
+                kahootState.timer--;
+                document.getElementById('kahoot-timer').innerText = kahootState.timer;
+                if (kahootState.timer <= 0) {
+                    clearInterval(kahootState.interval);
+                    autoFailKahoot();
+                }
+            }, 1000);
+        }
+
+        function getKahootButtonColorClass(idx) {
+            const colors = ['bg-red-500 hover:bg-red-600', 'bg-blue-500 hover:bg-blue-600', 'bg-yellow-500 hover:bg-yellow-600', 'bg-green-500 hover:bg-green-600'];
+            return `${colors[idx]} text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition`;
+        }
+
+        function submitKahootAnswer(button, index) {
+            clearInterval(kahootState.interval);
+            const qData = kahootQuestions[kahootState.currentQ];
+            const buttons = document.querySelectorAll('#kahoot-options-grid button');
+
+            buttons.forEach(btn => btn.disabled = true);
+
+            if (index === qData.correct) {
+                playChime('success');
+                button.className = "bg-emerald-500 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition";
+                kahootState.score += (kahootState.timer * 10);
+                triggerConfetti();
+            } else {
+                playChime('error');
+                button.className = "bg-rose-500 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition";
+                buttons[qData.correct].className = "bg-emerald-500 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition";
+            }
+
+            setTimeout(() => {
+                kahootState.currentQ++;
+                if (kahootState.currentQ < kahootQuestions.length) {
+                    loadKahootQuestion();
+                } else {
+                    showKahootResults();
+                }
+            }, 2000);
+        }
+
+        function autoFailKahoot() {
+            playChime('error');
+            const qData = kahootQuestions[kahootState.currentQ];
+            const buttons = document.querySelectorAll('#kahoot-options-grid button');
+            buttons.forEach(btn => btn.disabled = true);
+            buttons[qData.correct].className = "bg-emerald-500 text-white text-sm font-bold py-3 px-4 rounded-2xl flex items-center gap-3 transition";
+
+            setTimeout(() => {
+                kahootState.currentQ++;
+                if (kahootState.currentQ < kahootQuestions.length) {
+                    loadKahootQuestion();
+                } else {
+                    showKahootResults();
+                }
+            }, 2000);
+        }
+
+        function showKahootResults() {
+            document.getElementById('kahoot-play-zone').classList.add('hidden');
+            document.getElementById('kahoot-end-zone').classList.remove('hidden');
+            document.getElementById('kahoot-final-score').innerText = kahootState.score;
+        }
+
+        function restartKahootQuiz() {
+            document.getElementById('kahoot-play-zone').classList.remove('hidden');
+            document.getElementById('kahoot-end-zone').classList.add('hidden');
+            startKahootQuiz();
+        }
+
+        // Slide 14: Discuss Tough Questions Breakdown Popup Panel
+        const breakdowns = {
+            1: "<strong>2.1250 + 1.5025 Solution:</strong> Align the decimal points vertically, add each column: (0+5)=5, (5+2)=7, (2+0)=2, (1+5)=6, (2+1)=3. Total sum is 3.6275.",
+            2: "<strong>5.0000 - 1.2500 Solution:</strong> Align decimals. Sequentially borrow from the ones place (5) down to tenths and hundredths. This resolves to 4.9910 - 1.2500 to yield 3.7500.",
+            3: "<strong>12.5000 - 3.1250 Solution:</strong> Pad the trailing spaces with zeros immediately. Lining up columns: 12.5000 minus 3.1250 requires clear borrowing. Result: 9.3750."
+        };
+
+        function selectToughQuestion(id) {
+            playChime('click');
+            const popup = document.getElementById('solution-overlay-box');
+            popup.classList.remove('hidden');
+            popup.innerHTML = breakdowns[id];
+        }
+
+        // Slide 15: Reflection Exit Certificate System
+        let finalConfidence = '';
+
+        function selectFinalConfidence(element, val) {
+            playChime('click');
+            const btns = document.querySelectorAll('.exit-emoji-btn');
+            btns.forEach(btn => {
+                btn.classList.remove('border-emerald-400', 'border-yellow-400', 'border-red-400', 'bg-indigo-100/50');
+            });
+
+            finalConfidence = val;
+            const activeColor = val === 'teach' ? 'border-emerald-400' : val === 'understand' ? 'border-yellow-400' : 'border-red-400';
+            element.classList.add(activeColor, 'bg-indigo-100/50');
+        }
+
+        function submitExitSlip() {
+            const name = document.getElementById('exit-student-name').value.trim();
+            const reflection1 = document.getElementById('exit-reflection-1').value.trim();
+
+            if (!name || !reflection1 || !finalConfidence) {
+                playChime('error');
+                return;
+            }
+
+            playChime('success');
+            triggerConfetti();
+
+            document.getElementById('cert-student-name').innerText = name;
+            document.getElementById('exit-ticket-form-container').classList.add('hidden');
+            document.getElementById('printable-certificate-box').classList.remove('hidden');
+        }
+
+        function resetExitSlip() {
+            playChime('click');
+            document.getElementById('exit-ticket-form-container').classList.remove('hidden');
+            document.getElementById('printable-certificate-box').classList.add('hidden');
+        }
+
+        // Discussion Timer Controls
+        let discussionTimer = null;
+        let timerSeconds = 120;
+
+        function startDiscussionTimer() {
+            playChime('click');
+            clearInterval(discussionTimer);
+            discussionTimer = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+                if (timerSeconds <= 0) {
+                    clearInterval(discussionTimer);
+                    playChime('success');
+                }
+            }, 1000);
+        }
+
+        function pauseDiscussionTimer() {
+            playChime('click');
+            clearInterval(discussionTimer);
+        }
+
+        function resetDiscussionTimer() {
+            playChime('click');
+            clearInterval(discussionTimer);
+            timerSeconds = 120;
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            const secs = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('reflection-timer-display').innerText = `${mins}:${secs}`;
+        }
+
+        // Confetti Canvas Particle Generation
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+
+        function triggerConfetti() {
+            resizeCanvas();
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * 8,
+                    vy: (Math.random() - 0.5) * 8 - 3,
+                    color: `hsl(${Math.random() * 360}, 100%, 50%)`,
+                    size: Math.random() * 6 + 4,
+                    alpha: 1
+                });
+            }
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (particles.length === 0) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.1; // gravity
+                p.alpha -= 0.015;
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.alpha <= 0) {
+                    particles.splice(idx, 1);
+                }
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        window.onload = function() {
+            updateSlideUI();
+            startKahootQuiz();
+            window.addEventListener('resize', resizeCanvas);
+        };
+    </script>
+</body>
+</html>
